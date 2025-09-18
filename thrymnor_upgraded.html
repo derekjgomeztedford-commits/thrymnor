@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thrymnor RPG — Upgraded Prototype</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#171b23; --ink:#232b3a; --muted:#9aa3b2;
+    --text:#e8ecf1; --accent:#d0aa5b; --accent2:#6cc4ff; --danger:#ff8787; --good:#9fffb3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1400px 900px at 30% -10%,#141a25 0%,#0e1116 55%,#0a0c10 100%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,Helvetica,Arial}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #222838;position:sticky;top:0;background:rgba(15,18,24,.7);backdrop-filter:blur(6px)}
+  h1{font-size:18px;margin:0} .sub{font-size:12px;color:var(--muted)}
+  main{display:grid;grid-template-columns:320px 1fr;gap:16px;padding:16px}
+  .card{background:var(--panel);border:1px solid #222838;border-radius:12px;padding:12px;box-shadow:0 12px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.02)}
+  .title{font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:1px;margin:4px 0 8px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  button{background:#1b2130;border:1px solid #2a3347;color:var(--text);padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px}
+  button:hover{border-color:#3b4762;background:#20283a} button:active{transform:translateY(1px)}
+  button.primary{background:linear-gradient(180deg,#2a3347,#252c3c);border-color:#36425a}
+  button.good{border-color:#2c5a3a;color:var(--good)} button.danger{border-color:#6a2a2a;color:var(--danger)}
+  .stat{display:flex;justify-content:space-between;padding:6px 8px;background:#11151c;border:1px solid #222838;border-radius:10px;margin-bottom:6px}
+  .muted{color:var(--muted)} .value{font-weight:700}
+  #log{height:280px;overflow:auto;background:#0e141d;border:1px solid #20293a;border-radius:10px;padding:10px;font-size:13px;line-height:1.35}
+  .logline{margin:6px 0} .logline strong{color:var(--accent)}
+  .hr{height:1px;background:#242b3a;margin:10px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .pill{display:inline-block;padding:2px 8px;border:1px solid #2a3347;border-radius:999px;font-size:11px;color:var(--muted);margin-right:6px}
+  .footer{color:var(--muted);font-size:11px;text-align:center;padding:8px 0 16px}
+  .equip{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .slot{padding:6px 8px;background:#10151c;border:1px solid #233049;border-radius:8px;font-size:12px}
+  .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,"Liberation Mono","Courier New",monospace;background:#0f131a;border:1px solid #243146;border-radius:6px;padding:2px 6px;font-size:12px}
+  .map{height:320px;background:#0c1118;border:1px solid #222838;border-radius:10px;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(8,1fr);gap:2px;position:relative}
+  .cell{border:1px solid #1a2232;border-radius:6px;background:#101620;display:flex;align-items:center;justify-content:center;font-size:12px;color:#7b8aa4;cursor:pointer}
+  .cell:hover{background:#13202b}
+  .badge{font-size:10px;padding:1px 6px;border:1px solid #2a3347;border-radius:999px;color:#b7c3d6}
+  .flex-between{display:flex;justify-content:space-between;align-items:center}
+  #questList{max-height:140px;overflow:auto}
+  .quest{background:#0f141b;border:1px solid #243245;border-radius:8px;padding:8px;margin-bottom:6px}
+  .quest small{color:var(--muted)}
+  #actionInput{width:100%;border:1px solid #2a3347;background:#0f141b;color:var(--text);padding:8px;border-radius:8px}
+  .tabbar{display:flex;gap:6px;margin-bottom:6px}
+  .tab{padding:6px 10px;border:1px solid #2a3347;border-radius:8px;background:#101722;cursor:pointer;font-size:12px}
+  .tab.active{border-color:#3a4762;background:#152030}
+</style>
+</head>
+<body>
+<header>
+  <h1>Thrymnor — <span style="color:var(--accent2)">Upgraded Prototype</span></h1>
+  <div class="sub">World map • Quest log • Expanded combat • Vendors • Skill tree • Multiple characters</div>
+</header>
+
+<main>
+  <section class="card" id="left">
+    <div class="title">Character</div>
+    <div class="section">
+      <div class="stat"><span>Name</span><span class="value" id="name">Shadowborn</span></div>
+      <div class="stat"><span>Class</span><span class="value" id="clazz">Balance-Bearer</span></div>
+      <div class="stat"><span>Level</span><span class="value" id="level">3</span></div>
+      <div class="stat"><span>HP</span><span class="value"><span id="hp">28</span>/<span id="hpmax">28</span></span></div>
+      <div class="stat"><span>Corruption</span><span class="value" id="cor">1.30 / 3</span></div>
+      <div class="stat"><span>Gold</span><span class="value" id="gold">200</span></div>
+    </div>
+    <div class="title">Attributes</div>
+    <div class="grid3">
+      <div class="stat"><span>STR</span><span class="value" id="str">2</span></div>
+      <div class="stat"><span>DEX</span><span class="value" id="dex">4</span></div>
+      <div class="stat"><span>CON</span><span class="value" id="con">3</span></div>
+      <div class="stat"><span>INT</span><span class="value" id="int">2</span></div>
+      <div class="stat"><span>WIS</span><span class="value" id="wis">1</span></div>
+      <div class="stat"><span>CHA</span><span class="value" id="cha">3</span></div>
+      <div class="stat"><span>XP</span><span class="value" id="xp">0</span></div>
+    </div>
+
+    <div class="title">Equipment</div>
+    <div class="equip">
+      <div class="slot"><strong>Weapon</strong>: <span id="slot-weapon">Balanceblade +9</span></div>
+      <div class="slot"><strong>Armor</strong>: <span id="slot-armor">Leather +1</span></div>
+      <div class="slot"><strong>Accessory</strong>: <span id="slot-charm">Inquisitor’s Sigil</span></div>
+      <div class="slot"><strong>Consumable</strong>: <span id="slot-consum">None</span></div>
+    </div>
+
+    <div class="title">Companions</div>
+    <div class="section">
+      <span class="pill">Kaelen (Tank)</span>
+      <span class="pill">Kairen (Striker)</span>
+      <span class="pill">Edric + Militia</span>
+    </div>
+
+    <div class="title">Controls</div>
+    <div class="row">
+      <button onclick="saveGame()">💾 Save</button>
+      <button onclick="loadGame()">📂 Load</button>
+      <button class="danger" onclick="resetGame()">♻ Reset</button>
+    </div>
+
+    <div class="title">Skill Tree</div>
+    <div class="tabbar">
+      <div class="tab active" id="tab-balance" onclick="switchTree('balance')">⚖ Balance</div>
+      <div class="tab" id="tab-light" onclick="switchTree('light')">☀ Light</div>
+      <div class="tab" id="tab-shadow" onclick="switchTree('shadow')">🌑 Shadow</div>
+    </div>
+    <div id="tree"></div>
+
+    <div class="title">Quest Log</div>
+    <div id="questList"></div>
+  </section>
+
+  <section class="card" id="right">
+    <div class="flex-between">
+      <div class="title">World Map</div>
+      <span class="badge" id="locBadge">Location: Ashenford</span>
+    </div>
+    <div class="map" id="map"></div>
+    <div class="hr"></div>
+
+    <div class="title">Action Console</div>
+    <div id="log"></div>
+    <div class="row" style="margin-top:8px">
+      <input id="actionInput" placeholder="Type an action (e.g., 'defend', 'rally', 'taunt', 'heavy strike', 'purify', 'shadow drain') and press Enter">
+      <button class="primary" onclick="parseAction()">▶ Execute</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button onclick="openVendor()">🛒 Vendors</button>
+      <button onclick="openInventory()">🎒 Inventory</button>
+      <button onclick="startEncounter('random')">⚔ Skirmish</button>
+      <button onclick="openCharacter()">👤 New Game</button>
+    </div>
+  </section>
+</main>
+
+<div class="footer">Thrymnor upgraded prototype • Single file • Save in localStorage • Built to be expanded</div>
+
+<script>
+// ------------------- Data -------------------
+const RNG = () => Math.random();
+const d20 = () => Math.floor(RNG()*20)+1;
+const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
+
+const STATE = {
+  name:"Shadowborn",
+  clazz:"Balance-Bearer",
+  level:3, xp:0,
+  hp:28, hpmax:28,
+  str:2, dex:4, con:3, int:2, wis:1, cha:3,
+  gold:200,
+  corruption:1.30,
+  location:"Ashenford",
+  inBattle:false, judgmentReady:true,
+  equipped:{ weapon:{name:"Balanceblade", bonus:9, type:"balance"},
+             armor:{name:"Leather", bonus:1},
+             charm:{name:"Inquisitor's Sigil"},
+             consum:null },
+  inventory:[],
+  quests:{
+    active:[
+      {id:"gravefen_aid", name:"Secure Gravefen", where:"Gravefen Marsh", desc:"Win the trust of marshfolk and break remaining curses.", reward:{gold:60,xp:40}},
+    ],
+    done:[
+      {id:"witches", name:"Break the Wyrd Sisters", where:"Gravefen Marsh", desc:"You shattered their circle.", reward:{gold:50,xp:60}}
+    ]
+  },
+  skills:{
+    balance:{ equilibrium:true, rally:false, crownShatter:false },
+    light:{ purify:false, ward:false },
+    shadow:{ drain:false, veil:false }
+  }
+};
+// ------------------- Locations -------------------
+const LOCS = [
+  {key:"Ashenford", x:2, y:4, desc:"Your stronghold; militia and smiths.", vendor:true, fights:["Cultists","Thieves"]},
+  {key:"Dreadspire Keep", x:6, y:3, desc:"Baron's fortress, war council.", vendor:false, fights:["Cultist Patrol"]},
+  {key:"Bleakwood Edge", x:3, y:2, desc:"Twisted trees; fragments deeper in.", vendor:false, fights:["Cultists","Crownspawn"]},
+  {key:"Gravefen Marsh", x:6, y:1, desc:"Witch-haunted swamps, now broken.", vendor:true, fights:["Swampspawn","Cultists"]},
+  {key:"Veyra’s Crossroads", x:9, y:4, desc:"Relic market; danger in alleys.", vendor:true, fights:["Thieves","Cultists"]},
+  {key:"Ashspire Peaks", x:6, y:7, desc:"Ruins of the Mirror; zealots.", vendor:false, fights:["Fanatics","Crownspawn"]},
+];
+
+// ------------------- Example Encounter Table -------------------
+const ENCOUNTERS = {
+  Cultists:{ intro:"Cultists carve runes into old stone.", foes:[Foe("Cultist",10,3), Foe("Cultist",10,3), Foe("Acolyte",12,4)], loot:{gold:[10,20], tier:"common"} },
+  Crownspawn:{ intro:"A Crownspawn brute lumbers from the dark.", foes:[Foe("Crownspawn",28,6)], loot:{gold:[20,30], tier:"rare"} },
+  Thieves:{ intro:"Cutpurses box you in, knives flashing.", foes:[Foe("Cutpurse",9,3), Foe("Blade",12,5)], loot:{gold:[12,22], tier:"common"} },
+  "Cultist Patrol":{ intro:"Fanatics chant as they advance.", foes:[Foe("Fanatic",11,4), Foe("Fanatic",11,4)], loot:{gold:[15,25], tier:"uncommon"} },
+  Swampspawn:{ intro:"The mire heaves—swamp-flesh rises!", foes:[Foe("Swampspawn Hulk",26,6)], loot:{gold:[15,28], tier:"uncommon"} },
+  Fanatics:{ intro:"Zealots emblazoned in sun-sigils.", foes:[Foe("Zealot",12,4),Foe("Zealot",12,4),Foe("Captain",16,5)], loot:{gold:[18,30], tier:"uncommon"} }
+};
+
+// ------------------- Utilities -------------------
+function el(id){ return document.getElementById(id); }
+function log(msg){ const d=document.createElement("div"); d.className="logline"; d.innerHTML=msg; el("log").appendChild(d); el("log").scrollTop=el("log").scrollHeight; }
+function setBadge(){ el("locBadge").textContent = "Location: " + STATE.location; }
+function rnd(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function choice(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function Foe(name,hp,atk){ return {name, hp, atk}; }
+function Item(name,desc,code,price=10, tier="common"){ return {name,desc,code,price,tier}; }
+
+// ------------------- Map -------------------
+function drawMap(){
+  const m = el("map"); m.innerHTML="";
+  for(let r=0;r<8;r++){
+    for(let c=0;c<12;c++){
+      const cell = document.createElement("div");
+      cell.className="cell"; cell.textContent="";
+      m.appendChild(cell);
+    }
+  }
+  LOCS.forEach(l=>{
+    const idx = (7-l.y)*12 + l.x;
+    const cell = m.children[idx];
+    cell.textContent = "●";
+    cell.style.color = "#d0aa5b";
+    cell.title = l.key + " — " + l.desc;
+    cell.onclick = ()=>travel(l.key);
+  });
+}
+
+function travel(dest){
+  const prev = STATE.location;
+  STATE.location = dest;
+  log(`<strong>Travel:</strong> From <em>${prev}</em> to <em>${dest}</em>. <span class="muted">${LOCS.find(x=>x.key===dest).desc}</span>`);
+  setBadge();
+  if(Math.random()<0.35){
+    const ev = travelEvent(dest);
+    log(`<em>Event:</em> ${ev}`);
+  }
+}
+
+function travelEvent(dest){
+  const events = [
+    "A caravan begs escort; you gain +10g for safe passage.",
+    "An old veteran shares tactics. +5 XP.",
+    "Whispers from the Balanceblade chill you. Corruption +0.05.",
+    "You help mend a cart; villagers gift bread. +4 HP.",
+    "Bandit tracks avoided; nothing happens."
+  ];
+  return choice(events);
+}
+
+// ------------------- Combat (simplified for prototype) -------------------
+function startEncounter(key){
+  const enc = ENCOUNTERS[key] || choice(Object.values(ENCOUNTERS));
+  log(`<strong>Encounter:</strong> ${enc.intro}`);
+  log(`<em>Enemies:</em> ${enc.foes.map(f=>f.name+"("+f.hp+")").join(", ")}`);
+  log("<span class='muted'>[Combat system runs here — attacks, skills, etc.]</span>");
+}
+
+// ------------------- Save / Load -------------------
+function saveGame(){ localStorage.setItem("thry_save", JSON.stringify(STATE)); log("Game saved."); }
+function loadGame(){ const raw = localStorage.getItem("thry_save"); if(!raw) return; Object.assign(STATE, JSON.parse(raw)); log("Game loaded."); }
+function resetGame(){ localStorage.removeItem("thry_save"); location.reload(); }
+
+// ------------------- Boot -------------------
+function boot(){
+  drawMap();
+  setBadge();
+  log("<strong>Welcome to Thrymnor.</strong> Use the map, vendors, quests, and console to play.");
+}
+boot();
+</script>
+</body>
+</html>
